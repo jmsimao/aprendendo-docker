@@ -1,0 +1,11 @@
+# MySQL
+_mysql_root_password=root
+
+# PostgreSQL
+_postgres_user=postgres
+_postgres_password=postgres
+
+# Redis Cache
+redis_user=redis
+redis_user_password=redis
+

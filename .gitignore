@@ -6,7 +6,7 @@ api/app/package-lock.json
 api/app/.env
 
 # db
-db/mysql/data/*
+db/mysql/*
 db1/postgresql/*
 
 # redis

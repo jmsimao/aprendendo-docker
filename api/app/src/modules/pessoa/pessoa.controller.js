@@ -53,7 +53,7 @@ async function getPessoa(req, res, next) {
             });
         } else {
             status = 500; data = { codret: -2, mensagem: mensagem.erroConexao };
-            console.log(data);
+            console.error(data);
             return res.status(status).json(data);
         };
     });
@@ -126,7 +126,7 @@ async function getPessoaId(req, res, next) {
             });
         } else {
             status = 500; data = { codret: -2, mensagem: mensagem.erroConexao };
-            console.log(data);
+            console.error(data);
             return res.status(status).json(data);
         };
     });
@@ -185,7 +185,7 @@ async function postPessoa(req, res, next) {
                 });
         } else {
             status = 500; data = { codret: -2, mensagem: mensagem.erroConexao };
-            console.log(data);
+            console.error(data);
             return res.status(status).json(data);
         };
     });
@@ -250,7 +250,7 @@ async function deletePessoaId(req, res, next) {
             });
         } else {
             status = 500; data = { codret: -2, mensagem: mensagem.erroConexao };
-            console.log(data);
+            console.error(data);
             return res.status(status).json(data);
         };
     });

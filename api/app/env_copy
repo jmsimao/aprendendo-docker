@@ -1,0 +1,30 @@
+# Server port.
+SERVER_PORT=9001
+SERVER_MENS_OK="Servidor iniciado!"
+SERVER_MENS_ERRO="Erro ao iniciar o servidor!"
+
+# Mysql Connecting
+MYSQL_HOST=localhost
+#MYSQL_HOST=mysql-container-01
+MYSQL_PORT=3306
+MYSQL_DATABASE=mydb
+MYSQL_USER=root
+MYSQL_PASSWORD=root
+MYSQL_MENS_CONEXAO_OK="Conectado no BD MySQL!"
+
+# Redis Connecting
+REDIS_URL="redis://localhost:6379"
+#REDIS_URL="redis://appuser:appuser@localhost:6379"
+#REDIS_URL="redis://appuser:appuser@redis-container-01:6379"
+REDIS_USER=appuser
+REDIS_PASSWORD=appuser
+REDIS_EXPIRE=240 # 4m
+REDIS_MENS_CONEXAO_OK="Conectado no BD Redis!"
+REDIS_MENS_CONEXAO_ERRO="Erro de conexão no BD Redis!"
+
+POSTGRES_HOSTNAME=localhost
+#POSTGRES_HOSTNAME=postgres-container-01
+POSTGRES_PORT=5433
+POSTGRES_DATABASE=mydb
+POSTGRES_USER=postgres 
+POSTGRES_PASSWORD=postgres
