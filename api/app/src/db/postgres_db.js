@@ -14,17 +14,16 @@ async function postgres_db() {
             ,password: _env.POSTGRES_PASSWORD
         });
             
-        console.log(connPG);
+        //console.log(connPG);
         return connPG;
 
     } catch (error) {
         console.error('[x] ', error);
         return null;
     };
-
 };
 
-export { postgres_db};
+export default postgres_db;
 
 
 

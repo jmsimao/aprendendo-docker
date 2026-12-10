@@ -1,5 +1,5 @@
 import mySQL_db from "../../db/mysql_db.js";
-import redis_db from "../../db/redis_db.js";
+import redis from "../../db/redis_db.js";
 import { redisKey } from "../../shared/utils/function.js";
 import mensagem from "../../shared/utils/mensagem.js";
 import "dotenv/config";
@@ -9,36 +9,17 @@ async function getPessoa(req, res, next) {
     const _env = process.env;
     const sql = "select * from person p order by p.name;";
 
-    const connMySQL = await mySQL_db();
-    const connRedis = await redis_db();
-    
+    const connMySQL = await mySQL_db();  
     connMySQL.connect((err) => {
         //console.log(err);
         if (err == null) {
             console.time('nocache');
             connMySQL.query(sql, async (errq, result, fields) => {
                 if (! errq) {
-                    data = result.map(tuple => ({
-                         codret: 1
-                        ,id: tuple.id
-                        ,nome: tuple.name
-                        ,email: tuple.email
-                        ,fone: tuple.phone
-                        ,companhia: tuple.company
-                        ,cidade: tuple.city
-                        ,registro: tuple.registered
-                    }));
-                    console.timeEnd('nocache');
+                    data = retData(result);
                     console.log("get data from db...");
                     
-                    const key = redisKey(req.url);
-                    await connRedis.set(key, JSON.stringify(data), { EX : _env.REDIS_EXPIRE })
-                        .then((onfulfilled) => {
-                            console.log(`Save to redis key: ${key}, cache return: ${onfulfilled}.\n`);
-                        })
-                        .catch((onrejected) => {
-                            console.error(`Error redis key: ${key}, Rejected: ${onrejected}.\n`);
-                        });
+                    redis.saveToCache(req.url, data);
                 } else {
                     status = 500; data = { 
                                         codret: -1
@@ -49,7 +30,8 @@ async function getPessoa(req, res, next) {
                                         ,sqlState: errq.sqlState
                                     };
                 };
-                return res.status(status).json(data);
+                console.timeEnd('nocache');
+                return res.status(status).json(data);    
             });
         } else {
             status = 500; data = { codret: -2, mensagem: mensagem.erroConexao };
@@ -60,16 +42,22 @@ async function getPessoa(req, res, next) {
 };
 
 async function getPessoaCache(req, res, next) {
-    var status = 200
+    var status = 200;
     
-    const connRedis = await redis_db();
-    console.time('inCache');
-    const data = await connRedis.get(redisKey(req.url));
-    console.timeEnd('inCache');
-    if (data) {
-        console.log('get data from cache...\n')
-        return res.status(status).json(JSON.parse(data));
-    } else {
+    try {
+        const connRedis = await redis.redis_db();
+        console.time('getCache');
+        const data = await connRedis.get(redisKey(req.url));
+        console.timeEnd('getCache');
+
+        if (data) {
+            console.log('get data from cache...\n')
+            return res.status(status).json(JSON.parse(data));
+        } else {
+            return next();
+        };
+    } catch (error) {
+        console.error('[x] ', error);
         return next();
     };
 };
@@ -82,33 +70,18 @@ async function getPessoaId(req, res, next) {
     const { id } = req.params;
 
     const connMySQL = await mySQL_db();
-    const connRedis = await redis_db();
+    //const connRedis = await redis_db();
     
     connMySQL.connect((err) => {
         if (err == null) {
+            console.time('noCache');
             connMySQL.query(sql, [id], async (errq, result, fields) => {
                 if (! errq) {
                     if (result.length !== 0) {
-                        data = result.map(tuple => ({
-                            codret: 1
-                            ,id: tuple.id
-                            ,nome: tuple.name
-                            ,email: tuple.email
-                            ,fone: tuple.phone
-                            ,companhia: tuple.company
-                            ,cidade: tuple.city
-                            ,registro: tuple.registered
-                        }));
+                        data = retData(result);
                         console.log("get data from db...");
 
-                        const key = redisKey(req.url);
-                        await connRedis.set(key, JSON.stringify(data), { EX : _env.REDIS_EXPIRE })
-                        .then((onfulfilled) => {
-                            console.log(`Save to redis key: ${key}, cache return: ${onfulfilled}.\n`);
-                        })
-                        .catch((onrejected) => {
-                            console.error(`Error redis key: ${key}, Rejected: ${onrejected}.\n`);
-                        });
+                        redis.saveToCache(req.url, data);
                     } else {
                         status = 404; data = { codret: 0, mensagem: "Registro não encontrado!" };
                     };
@@ -122,6 +95,7 @@ async function getPessoaId(req, res, next) {
                                         ,sqlState: errq.sqlState
                                     };
                 };
+                console.timeEnd('noCache');
                 return res.status(status).json(data);
             });
         } else {
@@ -208,9 +182,6 @@ async function deletePessoaId(req, res, next) {
 
                         connMySQL.query(dml, [ id ], (errd, result) => {
                             if (! errd) {
-
-
-
                                 console.log('Registro eliminado!');
                                 console.log(result);
                                 data = result;
@@ -254,6 +225,20 @@ async function deletePessoaId(req, res, next) {
             return res.status(status).json(data);
         };
     });
+};
+
+// Local Function...
+function retData(data) {
+    return data.map((tuple) => ({
+                codret: 1
+                ,id: tuple.id
+                ,nome: tuple.name
+                ,fone: tuple.phone
+                ,email: tuple.email
+                ,cidade: tuple.city
+                ,companhia: tuple.company
+                ,registro: tuple.registered
+            }));  
 };
 
 export { getPessoa, getPessoaCache, getPessoaId, getPessoaIdCache, postPessoa, deletePessoaId };

@@ -1,4 +1,5 @@
 import { createClient } from "redis";
+import { redisKey } from "../shared/utils/function.js";
 import "dotenv/config";
 
 async function redis_db() {
@@ -31,13 +32,24 @@ async function redis_db() {
     */
 };
 
+async function saveToCache(url, data) {
+    try {
+        const _env = process.env; const key = redisKey(url);
+        
+        const connRedis = await redis_db();
+        connRedis.set(key, JSON.stringify(data), { EX: _env.REDIS_EXPIRE })
+            .then((onfulfilled) => {
+                console.log(`Save to redis key: "${key}", cache return: ${onfulfilled}.\n`);
+            })
+            .catch((onrejected) => {
+                console.error(`Error redis key: "${key}", Rejected: ${onrejected}.\n`);
+            });
+            return true;
 
+    } catch (error) {
+        console.error('[x] saveToCache', error);
+        return false;
+    };
+};
 
-
-export default redis_db;
-
-
-
-
-
-
+export default { redis_db, saveToCache };
