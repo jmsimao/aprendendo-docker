@@ -1,5 +1,7 @@
-import { deletePessoaId, getPessoa, getPessoaCache, getPessoaId, getPessoaIdCache, postPessoa } from "./pessoa.controller.js";
+import { deletePessoaId, getPessoa, getPessoaCache, getPessoaId, postPessoa } from "./pessoa.controller.js";
 import { getPessoaPG, getPessoaPGCache, getPessoaPGId } from "./pessoa.pg.controller.js";
+
+import { Router } from "express";
 
 async function pessoa_route(app) {
     

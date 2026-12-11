@@ -6,15 +6,15 @@ import "dotenv/config";
 
 async function getPessoa(req, res, next) {
     var status = 200; var data = {};
-    const _env = process.env;
     const sql = "select * from person p order by p.name;";
 
     const connMySQL = await mySQL_db();  
     connMySQL.connect((err) => {
         //console.log(err);
         if (err == null) {
-            console.time('nocache');
+            console.time('getDB');
             connMySQL.query(sql, async (errq, result, fields) => {
+                console.timeEnd('getDB');
                 if (! errq) {
                     data = retData(result);
                     console.log("get data from db...");
@@ -30,7 +30,6 @@ async function getPessoa(req, res, next) {
                                         ,sqlState: errq.sqlState
                                     };
                 };
-                console.timeEnd('nocache');
                 return res.status(status).json(data);    
             });
         } else {
@@ -51,7 +50,7 @@ async function getPessoaCache(req, res, next) {
         console.timeEnd('getCache');
 
         if (data) {
-            console.log('get data from cache...\n')
+            console.log('get data from cache...')
             return res.status(status).json(JSON.parse(data));
         } else {
             return next();
@@ -64,23 +63,21 @@ async function getPessoaCache(req, res, next) {
 
 async function getPessoaId(req, res, next) {
     var status = 200; var data = {};
-    const _env = process.env;
     const sql = "select * from person p where p.id = ?;"
 
     const { id } = req.params;
 
-    const connMySQL = await mySQL_db();
-    //const connRedis = await redis_db();
-    
+    const connMySQL = await mySQL_db();   
     connMySQL.connect((err) => {
         if (err == null) {
-            console.time('noCache');
+            console.time('getDB');
             connMySQL.query(sql, [id], async (errq, result, fields) => {
+                console.timeEnd('getDB');
                 if (! errq) {
                     if (result.length !== 0) {
                         data = retData(result);
                         console.log("get data from db...");
-
+                    
                         redis.saveToCache(req.url, data);
                     } else {
                         status = 404; data = { codret: 0, mensagem: "Registro não encontrado!" };
@@ -95,7 +92,6 @@ async function getPessoaId(req, res, next) {
                                         ,sqlState: errq.sqlState
                                     };
                 };
-                console.timeEnd('noCache');
                 return res.status(status).json(data);
             });
         } else {
@@ -106,23 +102,8 @@ async function getPessoaId(req, res, next) {
     });
 };
 
-async function getPessoaIdCache(req, res, next) {
-    var status = 200
-    
-    const connRedis = await redis_db();
-    const data = await connRedis.get(redisKey(req.url));
-    if (data) {
-        console.log('get data from cache...\n')
-        return res.status(status).json(JSON.parse(data));
-    } else {
-        return next();
-    };
-};
-
 async function postPessoa(req, res, next) {
     var status = 200; var data = {};
-    const _env = process.env;
-
     const connMySQL = await mySQL_db();
     const dml = "insert into person(name, email, phone, company, city, registered) values (?,?,?,?,?,?)";
 
@@ -136,15 +117,7 @@ async function postPessoa(req, res, next) {
                         data = { codret: 1, insertId: result.insertId, affectedRows: result.affectedRows, url: req.url, method: req.method };
                         console.log(data);
 
-                        const connRedis = await redis_db();
-                        const key = redisKey(req.url + '_' + result.insertId.toString());
-                        await connRedis.set(key, JSON.stringify(req.body), { EX : _env.REDIS_EXPIRE})
-                            .then((onfulfilled) => {
-                                console.log(`Save to redis key: ${key}, cache return: ${onfulfilled}.\n`);
-                            })
-                            .catch((onrejected) => {
-                                console.error(`Error redis key: ${key}, Rejected: ${onrejected}.\n`);
-                            });
+                        redis.saveToCache(req.utl, data);
                     } else {
                         status = 500; data = { 
                                         codret: -1
@@ -241,5 +214,5 @@ function retData(data) {
             }));  
 };
 
-export { getPessoa, getPessoaCache, getPessoaId, getPessoaIdCache, postPessoa, deletePessoaId };
+export { getPessoa, getPessoaCache, getPessoaId, postPessoa, deletePessoaId };
 // eof

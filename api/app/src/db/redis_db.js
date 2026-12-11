@@ -10,14 +10,14 @@ async function redis_db() {
         url: _env.REDIS_URL
     })
     .on('error', (err) => {
-        console.error('[x] ', _env.REDIS_MENS_CONEXAO_ERRO);
+        console.error('\n[x] ', _env.REDIS_MENS_CONEXAO_ERRO);
         console.error(err);
         return null;
     })
     .connect()
     ;
     
-    console.log('[!]', _env.REDIS_MENS_CONEXAO_OK);
+    console.log('\n[!]', _env.REDIS_MENS_CONEXAO_OK);
     return connRedis;
 
     /*
@@ -39,10 +39,10 @@ async function saveToCache(url, data) {
         const connRedis = await redis_db();
         connRedis.set(key, JSON.stringify(data), { EX: _env.REDIS_EXPIRE })
             .then((onfulfilled) => {
-                console.log(`Save to redis key: "${key}", cache return: ${onfulfilled}.\n`);
+                console.log(`>>> Save to redis key: "${key}", cache return: ${onfulfilled}.`);
             })
             .catch((onrejected) => {
-                console.error(`Error redis key: "${key}", Rejected: ${onrejected}.\n`);
+                console.error(`>>> Error redis key: "${key}", Rejected: ${onrejected}.`);
             });
             return true;
 
