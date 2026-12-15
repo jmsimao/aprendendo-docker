@@ -1,7 +1,5 @@
 import { deletePessoaId, getPessoa, getPessoaCache, getPessoaId, postPessoa } from "./pessoa.controller.js";
-import { getPessoaPG, getPessoaPGCache, getPessoaPGId } from "./pessoa.pg.controller.js";
-
-import { Router } from "express";
+import { getPessoaPG, getPessoaPGCache, getPessoaPGId, postPessoaPG, deletePessoaPGId } from "./pessoa.pg.controller.js";
 
 async function pessoa_route(app) {
     
@@ -13,6 +11,8 @@ async function pessoa_route(app) {
 
         .get('/pessoapg', getPessoaPGCache, getPessoaPG)
         .get('/pessoaPG/:id', getPessoaPGCache, getPessoaPGId)
+        .post('/pessoapg', postPessoaPG)
+        .delete('/pessoapg/:id', deletePessoaPGId)
         ;
    
 };
