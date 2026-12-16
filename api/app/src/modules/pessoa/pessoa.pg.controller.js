@@ -1,5 +1,5 @@
 import postgres_db from "../../db/postgres_db.js";
-import redis from "../../db/redis_db.js";
+import redisDB from "../../db/redis_db.js";
 import { redisKey, dataHoje } from "../../shared/utils/function.js";
 import "dotenv/config";
 
@@ -18,7 +18,7 @@ async function getPessoaPG(req, res, next) {
         data = retData(ret['rows']);
         
         if (data.length > 0) {
-            redis.saveToCache(req.url, data); // Save to cache...
+            redisDB.saveToCache(req.url, data); // Save to cache...
         } else {
             status = 404; data = { codret: -1, mensagem: "Registro não encontrado!" };
         };
@@ -37,7 +37,7 @@ async function getPessoaPGCache(req, res, next) {
 
     try {
         const _key = redisKey(req.url);
-        const connRedis = await redis.redis_db();
+        const connRedis = await redisDB.redis_db();
         console.time('getCache');
         data = await connRedis.get(_key);
         console.timeEnd('getCache');
@@ -70,7 +70,7 @@ async function getPessoaPGId(req, res, next) {
         data = retData(ret['rows']);
         
         if (data.length > 0) {
-            redis.saveToCache(req.url, data); // Save to cache...
+            redisDB.saveToCache(req.url, data); // Save to cache...
         } else {
             status = 404; data = { codret: -1, mensagem: "Registro não encontrado!" };
         };
@@ -106,7 +106,7 @@ async function postPessoaPG(req, res, next) {
                 console.log(result['rows']);
 
                 const key = redisKey(req.url);
-                const connRedis = await redis.redis_db();
+                const connRedis = await redisDB.redis_db();
                 const dataCache = await connRedis.get(key);
                 if (dataCache) {
                     //console.log(dataCache);

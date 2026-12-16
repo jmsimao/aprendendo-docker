@@ -1,5 +1,5 @@
 import mySQL_db from "../../db/mysql_db.js";
-import redis from "../../db/redis_db.js";
+import redisDB from "../../db/redis_db.js";
 import { redisKey } from "../../shared/utils/function.js";
 import mensagem from "../../shared/utils/mensagem.js";
 import "dotenv/config";
@@ -19,7 +19,7 @@ async function getPessoa(req, res, next) {
                     data = retData(result);
                     console.log("get data from db...");
                     
-                    redis.saveToCache(req.url, data);
+                    redisDB.saveToCache(req.url, data);
                 } else {
                     status = 500; data = { 
                                         codret: -1
@@ -44,7 +44,7 @@ async function getPessoaCache(req, res, next) {
     var status = 200;
     
     try {
-        const connRedis = await redis.redis_db();
+        const connRedis = await redisDB.redis_db();
         console.time('getCache');
         const data = await connRedis.get(redisKey(req.url));
         console.timeEnd('getCache');
@@ -78,7 +78,7 @@ async function getPessoaId(req, res, next) {
                         data = retData(result);
                         console.log("get data from db...");
                     
-                        redis.saveToCache(req.url, data);
+                        redisDB.saveToCache(req.url, data);
                     } else {
                         status = 404; data = { codret: 0, mensagem: "Registro não encontrado!" };
                     };
@@ -117,7 +117,7 @@ async function postPessoa(req, res, next) {
                         data = { codret: 1, insertId: result.insertId, affectedRows: result.affectedRows, url: req.url, method: req.method };
                         console.log(data);
 
-                        redis.saveToCache(req.utl, data);
+                        redisDB.saveToCache(req.utl, data);
                     } else {
                         status = 500; data = { 
                                         codret: -1

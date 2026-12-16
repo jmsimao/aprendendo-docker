@@ -1,5 +1,5 @@
 import mySQL_db from "../../db/mysql_db.js";
-import redis_db from "../../db/redis_db.js";
+import redisDB from "../../db/redis_db.js";
 import { redisKey } from "../../shared/utils/function.js";
 import mensagem from "../../shared/utils/mensagem.js";
 import "dotenv/config";
@@ -10,9 +10,7 @@ async function getProduto(req, res, next) {
     const sql = "select * from products p order by p.name;";
 
     const connMySQL = await mySQL_db();
-    const connRedis = await redis_db();
-
-    console.log(connRedis)
+    const connRedis = await redisDB.redis_db();
 
     connMySQL.connect((err) => {
         if (err == null) {
@@ -58,7 +56,7 @@ async function getProduto(req, res, next) {
 async function getProdutoCache(req, res, next) {
     var status = 200; const chave = req.url.toString().substring(1).replace('/','_');
  
-    const connRedis = await redis_db();
+    const connRedis = await redisDB.redis_db();
     const data = await connRedis.get(chave);
     if (data) {
         console.log('get data from cache...')

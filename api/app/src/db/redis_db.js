@@ -52,4 +52,4 @@ async function saveToCache(url, data) {
     };
 };
 
-export default { redis_db, saveToCache };
+export default { redis_db, saveToCache};
