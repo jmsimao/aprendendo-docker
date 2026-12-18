@@ -8,7 +8,10 @@ create table if not exists login(
     senha           varchar(80)             not null,
     ativo           char(1)                 default 'S'
                                             not null
-                                            constraint login_ativo_check check(ativo in ('S','N'))
+                                            constraint login_ativo_check check(ativo in ('S','N')),
+    data_criacao    timestamp               not null
+                                            default now(),
+    jwt             text                    default ''
 );
 
 create unique index  login_email_idx on login(email);

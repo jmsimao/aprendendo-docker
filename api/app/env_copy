@@ -13,7 +13,7 @@ MYSQL_PASSWORD=root
 MYSQL_MENS_CONEXAO_OK="Conectado no BD MySQL!"
 
 # Redis Connecting
-REDIS_URL="redis://localhost:6379"
+REDIS_URL="redis://@localhost:6379"
 #REDIS_URL="redis://appuser:appuser@localhost:6379"
 #REDIS_URL="redis://appuser:appuser@redis-container-01:6379"
 REDIS_USER=appuser
@@ -28,3 +28,15 @@ POSTGRES_PORT=5433
 POSTGRES_DATABASE=mydb
 POSTGRES_USER=postgres 
 POSTGRES_PASSWORD=postgres
+
+# Algorítmo Hash
+ALGORITMO_HASH=sha256
+
+# Json Web Token
+# Sites:
+# https://www.jwt.io/
+# https://jwtsecretkeygenerator.com/pt/
+# https://medium.com/@filipefilpe/nodejs-autentica%C3%A7%C3%A3o-com-jwt-6e274fb205dc
+# 
+JWT_SECRET_KEY=
+JWT_EXPIRES_IN=5m
