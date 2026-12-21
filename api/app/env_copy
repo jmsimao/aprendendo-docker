@@ -22,12 +22,19 @@ REDIS_EXPIRE=240 # 4m
 REDIS_MENS_CONEXAO_OK="Conectado no BD Redis!"
 REDIS_MENS_CONEXAO_ERRO="Erro de conexão no BD Redis!"
 
+# Postgres Database.
 POSTGRES_HOSTNAME=localhost
 #POSTGRES_HOSTNAME=postgres-container-01
 POSTGRES_PORT=5433
 POSTGRES_DATABASE=mydb
 POSTGRES_USER=postgres 
 POSTGRES_PASSWORD=postgres
+
+# MongoDB Database
+MONGODB_HOSTNAME=localhost
+MONGODB_PORT=27017
+MONGODB_USER=admin
+MONGODB_PASSWORD=admin
 
 # Algorítmo Hash
 ALGORITMO_HASH=sha256

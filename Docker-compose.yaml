@@ -53,7 +53,20 @@ services:
       timeout: 30s
       retries: 5
       start_period: 30s
-  
+
+  db-mongo:
+    container_name: mongodb-container-01
+    image: mongo:latest
+    restart: no
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=admin
+    volumes:
+      - "./mongodb/data/db:/data/db"
+    ports:
+      - "27017:27017"
+    command: ["mongod"]
+
     
 
 

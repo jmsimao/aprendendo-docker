@@ -12,5 +12,8 @@ db1/postgresql/*
 # redis
 redis/data/*
 
+# Mongodb
+mongodb/data/*
+
 # website
 website/bootstrap-5.3.9-dist/*
