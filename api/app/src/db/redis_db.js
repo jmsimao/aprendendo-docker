@@ -34,20 +34,20 @@ async function redis_db() {
 
 async function saveToCache(url, data) {
     try {
-        const _env = process.env; const key = redisKey(url);
+        const _env = process.env; const _redisKey = redisKey(url);
         
         const connRedis = await redis_db();
-        connRedis.set(key, JSON.stringify(data), { EX: _env.REDIS_EXPIRE })
+        connRedis.set(_redisKey, JSON.stringify(data), { EX: _env.REDIS_EXPIRE })
             .then((onfulfilled) => {
-                console.log(`>>> Save to redis key: "${key}", cache return: ${onfulfilled}.`);
+                console.log(`>>> Save to redis key: "${_redisKey}", cache return: ${onfulfilled}.`);
             })
             .catch((onrejected) => {
-                console.error(`>>> Error redis key: "${key}", Rejected: ${onrejected}.`);
+                console.error(`>>> Error redis key: "${_redisKey}", Rejected: ${onrejected}.`);
             });
             return true;
 
     } catch (error) {
-        console.error('[x] saveToCache', error);
+        console.error('[x] saveToCache error!', error);
         return false;
     };
 };

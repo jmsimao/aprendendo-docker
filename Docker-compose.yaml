@@ -1,6 +1,23 @@
 name: "aprendendo-docker"
 
 services:
+#db-mysql:
+#    container_name: mysql-container-01
+#    image: mysql:26.10
+#    restart: no
+#    environment:
+#      - MYSQL_ROOT_PASSWORD=${_mysql_root_password}
+#    ports:
+#      - "3306:3306"
+#    volumes:
+#      - "./db/mysql:/var/lib/mysql"
+#    healthcheck:
+#      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+#     interval: 60s
+#      timeout: 30s
+#      retries: 5
+#      start_period: 30s
+
   db-mysql:
     container_name: mysql-container-01
     image: mysql:26.10
@@ -58,9 +75,9 @@ services:
     container_name: mongodb-container-01
     image: mongo:latest
     restart: no
-    environment:
-      - MONGO_INITDB_ROOT_USERNAME=admin
-      - MONGO_INITDB_ROOT_PASSWORD=admin
+    #environment:
+    #  - MONGO_INITDB_ROOT_USERNAME=admin
+    #  - MONGO_INITDB_ROOT_PASSWORD=admin
     volumes:
       - "./mongodb/data/db:/data/db"
     ports:

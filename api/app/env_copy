@@ -10,7 +10,7 @@ MYSQL_PORT=3306
 MYSQL_DATABASE=mydb
 MYSQL_USER=root
 MYSQL_PASSWORD=root
-MYSQL_MENS_CONEXAO_OK="Conectado no BD MySQL!"
+MYSQL_MENS_CONEXAO_OK="Pool de conexão no MySQL!"
 
 # Redis Connecting
 REDIS_URL="redis://@localhost:6379"

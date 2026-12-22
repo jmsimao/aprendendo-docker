@@ -1,65 +1,72 @@
 import mySQL_db from "../../db/mysql_db.js";
 import redisDB from "../../db/redis_db.js";
 import { redisKey } from "../../shared/utils/function.js";
-import mensagem from "../../shared/utils/mensagem.js";
-import "dotenv/config";
 
 async function getProduto(req, res, next) {
     var status = 200; var data = {};
-    const _env = process.env;
+    
     const sql = "select * from products p order by p.name;";
 
-    const connMySQL = await mySQL_db();
-    const connRedis = await redisDB.redis_db();
+    try {
+        const connMySQL = await mySQL_db();
 
-    connMySQL.connect((err) => {
-        if (err == null) {
-            connMySQL.query(sql, (errq, result, fields) => {
-                if (! errq) {
-                    data = result.map(tuple => ({
-                        codret: 1
-                        ,id: tuple.id
-                        ,produto: tuple.name
-                        ,valor: tuple.price
-                        ,ativo: true
-                    }));
-                    console.log("get data from db...");
+        connMySQL.getConnection((err) => {
+            if (!err) {
+                console.time('getDB');  
+                connMySQL.query(sql, async (err, result, fields) => {
+                    console.timeEnd('getDB');
 
-                    const key = redisKey(req.url);
-                    connRedis.set(key, JSON.stringify(data), { EX : _env.REDIS_EXPIRE })
-                        .then((onfulfilled) => {
-                            console.log(`Redis key: ${key}, cache return: ${onfulfilled}.\n`);
-                        })
-                        .catch((onrejected) => {
-                            console.error(`Redis key: ${key}, Rejected: ${onrejected}.\n`);
-                        });
-                } else {
-                    status = 500; data = { 
-                                        codret: -1
-                                        ,mensagem: errq.message
-                                        ,code: errq.code
-                                        ,errno: errq.errno
-                                        ,name: errq.name
-                                        ,sqlState: errq.sqlState
-                                    };
-                };
+                    if (!err) {    
+                        console.log('Get data from db...')
+                        data = { codret: 1, 
+                                 rows: result.map((tuple) => (
+                                    {
+                                        id: tuple.id,
+                                        produto: tuple.name,
+                                        valor: tuple.price,
+                                        ativo: true
+                                    })
+                                    )
+                                };
+
+                        // Redis Cache...
+                        const _redisKey = redisKey(req.url);    
+                        await redisDB.saveToCache(_redisKey, data);    
+
+                    } else {
+                        status = 500; data = { codret: -1, mensagem: err};
+                    };
+
+                    connMySQL.end();
+                    return res.status(status).json(data);
+                });
+            } else {
+                connMySQL.end();
+                
+                status = 500; data = { codret: -2, mensagem: err['errors'] };
+                console.error(data);
                 return res.status(status).json(data);
-            }); 
-        } else {
-            status = 500; data = { codret: -2, mensagem: mensagem.erroConexao };
-            console.log(data);
-            return res.status(status).json(data);
-        };
-    });
+            };
+        });
+
+    } catch (error) {
+        status = 500; data = { codret: -3, mensagem: error };
+        console.error("[x] Erro no BD MySQL!\n", error)
+        return res.status(status).json(data);
+    };
 };
 
 async function getProdutoCache(req, res, next) {
-    var status = 200; const chave = req.url.toString().substring(1).replace('/','_');
+    var status = 200; const _key = redisKey(req.url);
  
     const connRedis = await redisDB.redis_db();
-    const data = await connRedis.get(chave);
+    
+    console.time('getCache');
+    const data = await connRedis.get(_key);
+    console.timeEnd('getCache');
+    
     if (data) {
-        console.log('get data from cache...')
+        console.log('Get data from cache...')
         return res.status(status).json(JSON.parse(data));
     } else {
         return next();
