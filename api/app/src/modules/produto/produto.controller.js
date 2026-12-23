@@ -30,8 +30,7 @@ async function getProduto(req, res, next) {
                                 };
 
                         // Redis Cache...
-                        const _redisKey = redisKey(req.url);    
-                        await redisDB.saveToCache(_redisKey, data);    
+                        await redisDB.saveToCache(req.url, data);    
 
                     } else {
                         status = 500; data = { codret: -1, mensagem: err};
@@ -57,12 +56,12 @@ async function getProduto(req, res, next) {
 };
 
 async function getProdutoCache(req, res, next) {
-    var status = 200; const _key = redisKey(req.url);
+    var status = 200; const _redisKey = redisKey(req.url);
  
     const connRedis = await redisDB.redis_db();
     
     console.time('getCache');
-    const data = await connRedis.get(_key);
+    const data = await connRedis.get(_redisKey);
     console.timeEnd('getCache');
     
     if (data) {

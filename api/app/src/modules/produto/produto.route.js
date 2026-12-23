@@ -12,19 +12,3 @@ produtoRoute
     ;
 
 export default produtoRoute;
-
-
-
-
-
-
-
-/*
-async function produto_route(app) {
-
-    app.get('/produto', getProdutoCache, getProduto);
-    
-};
-
-export default produto_route;
-*/

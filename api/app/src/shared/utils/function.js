@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import "dotenv/config";
 
 function redisKey(url) {
-    return url.toString().replaceAll('/','_');
+    return url.toString().substring(1).toLowerCase().replaceAll('/','_');
 };
 
 function dataHoje() {
@@ -28,8 +28,3 @@ function obterJWT(data) {
 };
 
 export { redisKey, dataHoje, encriptarSenha, obterJWT };
-
-
-
-
-

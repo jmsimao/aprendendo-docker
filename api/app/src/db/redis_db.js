@@ -18,18 +18,8 @@ async function redis_db() {
     ;
     
     console.log('\n[!]', _env.REDIS_MENS_CONEXAO_OK);
-    return connRedis;
 
-    /*
-    await connRedis.connect();
-    if (connRedis.isOpen) {
-        console.log(_env.REDIS_MENS_CONEXAO_OK);
-        return connRedis;
-    } else {
-        console.log(_env.REDIS_MENS_CONEXAO_ERRO);
-        return null;
-    };
-    */
+    return connRedis;
 };
 
 async function saveToCache(url, data) {
